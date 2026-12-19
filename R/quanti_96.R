@@ -7,7 +7,7 @@
 #' The data set includes the following columns:
 #' \itemize{
 #'   \item count_large. number of positive large wells (0 -- 6)
-#'   \item count_large. number of positive small wells (0 -- 90)
+#'   \item count_small. number of positive small wells (0 -- 90)
 #'   \item MPN_mean. most probable number (0 -- 2272.6)
 #' }
 #'

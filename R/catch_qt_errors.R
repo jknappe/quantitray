@@ -32,85 +32,64 @@ catch_qt_errors <- function(large, small, method) {
     stop("Argument 'large' must be provided.")
   }
   #
-  # Missing argument 'small'
-  if (missing(small)) {
-    small = -999 # dummy value for small in 'qt'
-    if (method %in% c("qt-2000", "qt-legio")) {
-      stop("Argument 'small' must be provided.")
-    }
-  }
-  #
   # Missing argument 'method'
   if (missing(method)) {
     stop("Argument 'method' must be provided.")
   }
   #
   # Valid argument 'method'
-  if (!missing(method)) {
-    if (!method %in% c("qt", "qt-2000", "qt-legio")) {
-      stop("Argument 'method' must be either: 'qt', 'qt-2000', 'qt-legio'.")
+  if (length(method) != 1 || is.na(method) || !method %in% c("qt", "qt-2000", "qt-legio")) {
+    stop("Argument 'method' must be either: 'qt', 'qt-2000', 'qt-legio'.")
+  }
+  #
+  # Missing argument 'small'
+  small_missing <- missing(small)
+  if (small_missing) {
+    small <- -999 # dummy value for small in 'qt'
+    if (method %in% c("qt-2000", "qt-legio")) {
+      stop("Argument 'small' must be provided.")
     }
   }
-  # TODO: fix error when checking below in vectorised format
-  # Valid method-specific numerical value of argument 'large'
-  # if (!missing(large)) {
-  #   if (large < 0) {
-  #     stop("Argument 'large' must be non-negative.")
-  #   } else if (method %in% "qt") {
-  #     if (large > 51) {
-  #       stop("Argument 'large' must be 50 or lower for method 'qt'.")
-  #     }
-  #   } else if (method %in% "qt-2000") {
-  #     if (large > 49) {
-  #       stop("Argument 'large' must be 49 or lower for method 'qt-2000'.")
-  #     }
-  #   } else if (method %in% "qt-legio") {
-  #     if (large > 6) {
-  #       stop("Argument 'large' must be 6 or lower for method 'qt-legio'.")
-  #     }
-  #   }
-  # }
-  #
-  # Valid method-specific numerical value of argument 'small'
-  # if (!missing(small)) {
-  #   if (method %in% "qt") {
-  #     if (small != -999) {
-  #       small = -999
-  #       warning("Argument 'small' is ignored in method 'qt'.")
-  #     }
-  #   } else {
-  #     if (small < 0) {
-  #       stop("Argument 'small' must be non-negative.")
-  #     } else if (method %in% "qt-2000") {
-  #       if (small > 48) {
-  #         stop("Argument 'small' must be 48 or lower for method 'qt-2000'.")
-  #       }
-  #     } else if (method %in% "qt-legio") {
-  #       if (small > 90) {
-  #         stop("Argument 'small' must be 90 or lower for method 'qt-legio'.")
-  #       }
-  #     }
-  #   }
-  # }
   #
   # Argument 'large' must be integer
-  if (!missing(large)) {
-    if (!is.numeric(large)) {
-      stop("Argument 'large' must be integer.")
-    }#
-    if (any(large != as.integer(large))) {
-      stop("Argument 'large' must be integer.")
-    }
+  if (!is.numeric(large)) {
+    stop("Argument 'large' must be integer.")
+  }
+  if (any(!is.finite(large) & !is.na(large)) || any(large != as.integer(large), na.rm = TRUE)) {
+    stop("Argument 'large' must be integer.")
   }
   #
-  # Argument 'small' must be integer
-  if (!missing(small)) {
-    if (!is.numeric(small) ) {
-      stop("Argument 'small' must be integer.")
-    }
-    #
-    if (all(small != as.integer(small))) {
-      stop("Argument 'small' must be integer.")
+  # Valid method-specific numerical value of argument 'large'
+  if (any(large < 0, na.rm = TRUE)) {
+    stop("Argument 'large' must be non-negative.")
+  } else if (method == "qt" && any(large > 51, na.rm = TRUE)) {
+    stop("Argument 'large' must be 51 or lower for method 'qt'.")
+  } else if (method == "qt-2000" && any(large > 49, na.rm = TRUE)) {
+    stop("Argument 'large' must be 49 or lower for method 'qt-2000'.")
+  } else if (method == "qt-legio" && any(large > 6, na.rm = TRUE)) {
+    stop("Argument 'large' must be 6 or lower for method 'qt-legio'.")
+  }
+  #
+  # Valid method-specific numerical value of argument 'small'
+  if (!small_missing) {
+    if (method == "qt") {
+      if (any(small != -999, na.rm = TRUE)) {
+        warning("Argument 'small' is ignored in method 'qt'.")
+      }
+    } else {
+      if (!is.numeric(small)) {
+        stop("Argument 'small' must be integer.")
+      }
+      if (any(!is.finite(small) & !is.na(small)) || any(small != as.integer(small), na.rm = TRUE)) {
+        stop("Argument 'small' must be integer.")
+      }
+      if (any(small < 0, na.rm = TRUE)) {
+        stop("Argument 'small' must be non-negative.")
+      } else if (method == "qt-2000" && any(small > 48, na.rm = TRUE)) {
+        stop("Argument 'small' must be 48 or lower for method 'qt-2000'.")
+      } else if (method == "qt-legio" && any(small > 90, na.rm = TRUE)) {
+        stop("Argument 'small' must be 90 or lower for method 'qt-legio'.")
+      }
     }
   }
   #

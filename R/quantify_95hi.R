@@ -38,6 +38,9 @@ quantify_95hi <- function(large, small, method) {
   # Error handling
   # ~~~~~~~~~~~~~~~~
   #
+  if (!missing(method) && identical(method, "qt-legio")) {
+    stop("Upper 95% confidence intervals are not available for method 'qt-legio'.")
+  }
   catch_qt_errors(large, small, method)
   #
   # set 'small' to dummy value if not provided (for method 'qt')
